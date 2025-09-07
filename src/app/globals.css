@@ -1,0 +1,8 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* رنگ پس‌زمینه و بقیه موارد دلخواه هم می‌تونی اینجا بذاری */
+body {
+  background-color: #252525;
+}
