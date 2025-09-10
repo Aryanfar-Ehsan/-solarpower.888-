@@ -10,16 +10,26 @@ export default function Create() {
   const id = searchParams.get("id");
   const router = useRouter();
   const [raidLink, setRaidLink] = useState("");
-  const data = useQuery(fetchPageData, id);
+  const queryArgs = id ? { id } : null;
+
+  // اصلاح useQuery
+  const { data: pageData, loading } = useQuery(fetchPageData, queryArgs);
+
   const [isEditing, setIsEditing] = useState(false);
-  const [raidName, setRaidName] = useState(data?.raid || "");
+  const [raidName, setRaidName] = useState("");
   const [uniqueLink, setUniqueLink] = useState("");
   const [token, setToken] = useState("");
   const [dateTime, setDateTime] = useState("");
   const [showModal, setShowModal] = useState(false);
   const [tempDateTime, setTempDateTime] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
-const isSharedView = searchParams.get("view") === "share";
+  const isSharedView = searchParams.get("view") === "share";
+
+  // مقداردهی raidName بعد از دریافت داده
+  useEffect(() => {
+    if (pageData) setRaidName(pageData.raid);
+  }, [pageData]);
+
   useEffect(() => {
     if (id) {
       const origin =
@@ -28,7 +38,7 @@ const isSharedView = searchParams.get("view") === "share";
     }
   }, [id]);
 
-  if (!data) return <div>Loading...</div>;
+  if (loading || !pageData) return <div>Loading...</div>;
 
   return (
     <div
@@ -63,7 +73,7 @@ const isSharedView = searchParams.get("view") === "share";
             marginBottom: "15px",
           }}
         >
-          <h1 style={{ margin: 0, fontSize: "28px" }}>{data.raid}</h1>
+          <h1 style={{ margin: 0, fontSize: "28px" }}>{pageData.raid}</h1>
           <img
             src="https://uploadkon.ir/uploads/f8af29_25classic.jpeg"
             alt="logo"
@@ -87,22 +97,24 @@ const isSharedView = searchParams.get("view") === "share";
             marginBottom: "10px",
           }}
         >
-          <label style={labelStyle}>Selected: {data.selected}</label>
-          <label style={labelStyle}>Faction: {data.faction}</label>
-          <label style={labelStyle}>Soft-reserve: {data.softReserve}</label>
+          <label style={labelStyle}>Selected: {pageData.selected}</label>
+          <label style={labelStyle}>Faction: {pageData.faction}</label>
+          <label style={labelStyle}>Soft-reserve: {pageData.softReserve}</label>
           <label style={labelStyle}>
-            Character Note: {data.characterNote ? "Yes" : "No"}
+            Character Note: {pageData.characterNote ? "Yes" : "No"}
           </label>
           <label style={labelStyle}>
-            Item Class Restriction: {data.itemClassRestriction ? "Yes" : "No"}
+            Item Class Restriction: {pageData.itemClassRestriction ? "Yes" : "No"}
           </label>
           <label style={labelStyle}>
-            Allow Duplicate: {data.allowDuplicate ? "Yes" : "No"}
+            Allow Duplicate: {pageData.allowDuplicate ? "Yes" : "No"}
           </label>
           <label style={labelStyle}>
-            Show Advanced: {data.showAdvanced ? "Yes" : "No"}
+            Show Advanced: {pageData.showAdvanced ? "Yes" : "No"}
           </label>
         </div>
+
+        {/* بقیه کد بدون تغییر */}
 
         {/* ویرایش */}
         <div
@@ -256,6 +268,7 @@ const isSharedView = searchParams.get("view") === "share";
                   }}
                   placeholder="Select date & time"
                 />
+                
               </div>
             </div>
 
@@ -413,6 +426,7 @@ const isSharedView = searchParams.get("view") === "share";
               <button
                 onClick={() => {
                   setDateTime(tempDateTime);
+                  localStorage.setItem("raidTime", JSON.stringify(tempDateTime));
                   setShowModal(false);
                 }}
                 style={{

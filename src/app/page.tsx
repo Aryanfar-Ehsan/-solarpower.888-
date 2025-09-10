@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect,useRef,useMemo } from "react";
 import { signIn } from "next-auth/react";
 import { useSearchParams } from "next/navigation.js";
 import { useRouter } from "next/navigation.js";
@@ -26,20 +26,26 @@ const savePageData = useMutation(savePageDataFn);
   const [discordEnabled, setDiscordEnabled] = useState(false);
   const [raid, setRaid] = useState<string | "">("");
 const [raidLink, setRaidLink] = useState(""); // state لینک
+const didInit = useRef(false);
+const queryArgs = useMemo(() => ({ id: "someId" }), []); 
+const pageData = useQuery(pageDataByIdFn, queryArgs);
   // 👇 state جدید برای softReserve
   // 👇 اینجا قرار می‌گیرد
-const pageData = useQuery(pageDataByIdFn, "someId"); // "someId" را با id واقعی جایگزین کن
+ // "someId" را با id واقعی جایگزین کن
 useEffect(() => {
-  if (pageData) {
-    setSelected(pageData.selected);
-    setFaction(pageData.faction);
-    setSoftReserve(pageData.softReserve);
-    setShowAdvanced(pageData.showAdvanced);
-    setCharacterNote(pageData.characterNote);
-    setItemClassRestriction(pageData.itemClassRestriction);
-    setAllowDuplicate(pageData.allowDuplicate);
-  }
-}, [pageData]);
+  if (!pageData?.data || didInit.current) return;
+
+  const d = pageData.data;
+  setSelected(d.selected ?? null);
+  setFaction(d.faction ?? null);
+  setSoftReserve(String(d.softReserve ?? ""));
+  setShowAdvanced(!!d.showAdvanced);
+  setCharacterNote(!!d.characterNote);
+  setItemClassRestriction(!!d.itemClassRestriction);
+  setAllowDuplicate(!!d.allowDuplicate);
+
+  didInit.current = true; // فقط یک بار اجرا می‌شه
+}, [pageData?.data]);
   const savePageDataMutation = useMutation(savePageDataFn);
 
   const handleSelect = (id: string) => setSelected(id);
@@ -91,28 +97,29 @@ useEffect(() => {
           ClassicWoW soft-reserve utility
         </h1>
 
-        <div className="flex flex-wrap gap-4 justify-center mb-20"> 
-          {images.map((img) => (
-            <div
-              key={img.id}
-              onClick={() => handleSelect(img.id)}
-              style={{
-                width: '120px',
-                height: '120px',
-                borderRadius: '32px',
-                overflow: 'hidden',
-                border: selected === img.id ? '4px solid red' : '4px solid transparent',
-                cursor: 'pointer',
-              }}
-            >
-              <img
-                src={img.url}
-                alt={img.label}
-                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-              />
-            </div>
-          ))}
-        </div>
+       <div className="flex flex-nowrap gap-4 justify-center mb-20 overflow-x-auto">
+  {images.map((img) => (
+    <div
+      key={img.id}
+      onClick={() => handleSelect(img.id)}
+      style={{
+        width: '120px',
+        height: '120px',
+        borderRadius: '32px',
+        overflow: 'hidden',
+        border: selected === img.id ? '4px solid red' : '4px solid transparent',
+        cursor: 'pointer',
+      }}
+    >
+      <img
+        src={img.url}
+        alt={img.label}
+        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+      />
+    </div>
+  ))}
+</div>
+
 
         <div style={{ minHeight: '30px' }}></div>
 
@@ -132,7 +139,7 @@ useEffect(() => {
 </select>
             </div>
 
-            <div style={{ minHeight: '20px' }}></div>
+            
             <span className="text-white text-sm mt-1 mb-2">Faction</span>
 
             <div className="flex flex-col gap-2 mb-2">
@@ -294,7 +301,7 @@ useEffect(() => {
       alert("⚠️ لطفا Faction رو انتخاب کنید.");
       return;
     }
-    if (!softReserve || softReserve < 1 || softReserve > 10) {
+    if (!softReserve || Number(softReserve) < 1 || Number(softReserve) > 10) {
       alert("⚠️ لطفا یک عدد بین 1 تا 10 برای Soft-reserve وارد کنید.");
       return;
     }
@@ -337,7 +344,7 @@ setRaidLink(`${window.location.origin}/raid/${uniqueId}`);
 
           </div>
 
-          <div style={{ marginLeft: '40px' }}></div>
+          
           <iframe
             className="w-[280px] h-[160px] rounded"
             src="https://www.youtube.com/embed/0sV6Ht1WT00?autoplay=1&mute=1"

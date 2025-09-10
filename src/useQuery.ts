@@ -1,18 +1,19 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 
-export function useQuery<T, A>(fn: (args: A) => Promise<T>, args: A) {
+export function useQuery<T, A>(fn: (args: A) => Promise<T>, args: A | null) {
   const [data, setData] = useState<T | null>(null);
   const [loading, setLoading] = useState(false);
 
+  // memoize کردن args تا آبجکت جدید در هر رندر ایجاد نشود
+  const memoArgs = useMemo(() => args, [JSON.stringify(args)]);
+
   useEffect(() => {
+    if (!fn || !memoArgs) return;
+
     let isMounted = true;
-    if (typeof fn !== "function") {
-      console.error("fn باید یک تابع باشد!", fn);
-      return;
-    }
 
     setLoading(true);
-    fn(args)
+    fn(memoArgs)
       .then(res => {
         if (isMounted) setData(res);
       })
@@ -23,7 +24,7 @@ export function useQuery<T, A>(fn: (args: A) => Promise<T>, args: A) {
     return () => {
       isMounted = false;
     };
-  }, [fn, args]);
+  }, [fn, memoArgs]);
 
   return { data, loading };
 }
