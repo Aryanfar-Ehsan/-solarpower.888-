@@ -4,7 +4,15 @@ import React, { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "../../useQuery";
 import { fetchPageData } from "../../fakeApi";
+interface SoftReserve {
+  name: string;
+  class: string;
+}
 
+interface RaidItem {
+  name: string;
+  softReserve?: SoftReserve[];
+}
 export default function Create() {
   const searchParams = useSearchParams();
   const id = searchParams.get("id");
@@ -24,6 +32,8 @@ export default function Create() {
   const [tempDateTime, setTempDateTime] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const isSharedView = searchParams.get("view") === "share";
+
+
 
   // مقداردهی raidName بعد از دریافت داده
   useEffect(() => {
@@ -454,8 +464,18 @@ function Table({ searchTerm }: { searchTerm: string }) {
   const [hovered2, setHovered2] = useState(false);
   const [hovered3, setHovered3] = useState(false);
   const [hovered4, setHovered4] = useState(false);
+useEffect(() => {
+  const items = [
+  { name: "Amulet of Foul Warding", img: "https://uploadkon.ir/uploads/40af01_25neck.png" },
+  { name: "Barrage Shoulders", img: "https://uploadkon.ir/uploads/9ee601_252.jpg" },
+  { name: "Beetle Scaled Wristguards", img: "https://uploadkon.ir/uploads/756101_253.jpg" },
+  { name: "Boots of the Fallen Prophet", img: "https://uploadkon.ir/uploads/b0f901_254.jpg" }
+];
+  localStorage.setItem("raidItems", JSON.stringify(items));
+}, []);
 
   return (
+    
     <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
       <thead>
         <tr>
@@ -479,223 +499,94 @@ function Table({ searchTerm }: { searchTerm: string }) {
           ))}
         </tr>
       </thead>
-      <tbody>
-        {Array.from({ length: 15 }, (_, rowIndex) => {
-          const rowData = Array.from({ length: 5 }, (_, colIndex) => {
-            if (rowIndex === 0 && colIndex === 0) return "Amulet of Foul Warding";
-            if (rowIndex === 1 && colIndex === 0) return "Barrage Shoulders";
-            if (rowIndex === 2 && colIndex === 0) return "Beetle Scaled Wristguards";
-            if (rowIndex === 3 && colIndex === 0) return "Boots of the Fallen Prophet";
-            if (rowIndex === 0 && colIndex === 1) return "Neck"; // Row 1 - Col 2
-            if (rowIndex === 1 && colIndex === 1) return "Shoulder"; // Row 1 - Col 2
-            if (rowIndex === 2 && colIndex === 1) return "Wrist"; // Row 1 - Col 2
-            if (rowIndex === 3 && colIndex === 1) return "feet"; // Row 1 - Col 2
-            if (rowIndex === 0 && colIndex === 2) return "73"; // Row 1 - Col 2
-            if (rowIndex === 1 && colIndex === 2) return "73"; // Row 1 - Col 2
-            if (rowIndex === 2 && colIndex === 2) return "73"; // Row 1 - Col 2
-            if (rowIndex === 3 && colIndex === 2) return "73"; // Row 1 - Col 2
-            if (rowIndex === 0 && colIndex === 3) return "The Prophet Skeram"; // Row 1 - Col 2
-                    if (rowIndex === 1 && colIndex === 3) return "The Prophet Skeram"; // Row 1 - Col 2
-                            if (rowIndex === 2 && colIndex === 3) return "The Prophet Skeram"; // Row 1 - Col 2
-                                    if (rowIndex === 3 && colIndex === 3) return "The Prophet Skeram"; // Row 1 - Col 2
-           if (rowIndex === 0 && colIndex === 4) return ""; 
-           if (rowIndex === 1 && colIndex === 4) return ""; 
-           if (rowIndex === 2 && colIndex === 4) return ""; 
-           if (rowIndex === 3 && colIndex === 4) return ""; 
-           
-                                    return `Row ${rowIndex + 1} - Col ${colIndex + 1}`;
-          });
+<tbody>
+  {Array.from({ length: 15 }, (_, rowIndex) => {
+    const rowData = Array.from({ length: 5 }, (_, colIndex) => {
+      if (rowIndex === 0 && colIndex === 0) return "Amulet of Foul Warding";
+      if (rowIndex === 1 && colIndex === 0) return "Barrage Shoulders";
+      if (rowIndex === 2 && colIndex === 0) return "Beetle Scaled Wristguards";
+      if (rowIndex === 3 && colIndex === 0) return "Boots of the Fallen Prophet";
+      if (rowIndex === 0 && colIndex === 1) return "Neck";
+      if (rowIndex === 1 && colIndex === 1) return "Shoulder";
+      if (rowIndex === 2 && colIndex === 1) return "Wrist";
+      if (rowIndex === 3 && colIndex === 1) return "Feet";
+      if (rowIndex === 0 && colIndex === 2) return "73";
+      if (rowIndex === 1 && colIndex === 2) return "73";
+      if (rowIndex === 2 && colIndex === 2) return "73";
+      if (rowIndex === 3 && colIndex === 2) return "73";
+      if (rowIndex === 0 && colIndex === 3) return "The Prophet Skeram";
+      if (rowIndex === 1 && colIndex === 3) return "The Prophet Skeram";
+      if (rowIndex === 2 && colIndex === 3) return "The Prophet Skeram";
+      if (rowIndex === 3 && colIndex === 3) return "The Prophet Skeram";
+      if (colIndex === 4) return ""; 
+      return `Row ${rowIndex + 1} - Col ${colIndex + 1}`;
+    });
 
-          if (!rowData.some(cell => cell.toLowerCase().includes(searchTerm.toLowerCase()))) return null;
+    if (!rowData.some(cell => cell.toLowerCase().includes(searchTerm.toLowerCase()))) return null;
 
-          return (
-            <tr key={rowIndex}>
-              {rowData.map((cell, colIndex) => (
-                <td
-                  key={colIndex}
-                  style={{ border: "1px solid #666", padding: "8px", position: "relative" }}
-                >
-                  {rowIndex === 0 && colIndex === 0 ? (
-                    <div
-                      style={{ position: "relative", display: "inline-block" }}
-                      onMouseEnter={() => setHovered1(true)}
-                      onMouseLeave={() => setHovered1(false)}
-                    >
-                      <a
-                        href="https://wowhead.com/classic/item=21702"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        style={{ color: "#4da6ff", textDecoration: "underline" }}
-                      >
-                        {cell}
-                      </a>
-                      <div
-                        style={{
-                          opacity: hovered1 ? 1 : 0,
-                          transition: "opacity 0.3s ease",
-                          position: "absolute",
-                          top: "0",
-                          left: "100%",
-                          marginLeft: "8px",
-                          backgroundColor: "#222",
-                          border: "1px solid #999",
-                          borderRadius: "6px",
-                          padding: "10px",
-                          zIndex: 100,
-                          width: "230px",
-                        }}
-                      >
-                        <img
-                          src="https://uploadkon.ir/uploads/40af01_25neck.png"
-                          alt="Amulet of Foul Warding"
-                          style={{
-                            width: "200px",
-                            height: "128px",
-                            display: "block",
-                            marginBottom: "8px",
-                            borderRadius: "6px",
-                          }}
-                        />
-                      </div>
-                    </div>
-                  ) : rowIndex === 1 && colIndex === 0 ? (
-                    <div
-                      style={{ position: "relative", display: "inline-block" }}
-                      onMouseEnter={() => setHovered2(true)}
-                      onMouseLeave={() => setHovered2(false)}
-                    >
-                      <a
-                        href="https://uploadkon.ir/uploads/9ee601_252.jpg"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        style={{ color: "#4da6ff", textDecoration: "underline" }}
-                      >
-                        {cell}
-                      </a>
-                      <div
-                        style={{
-                          opacity: hovered2 ? 1 : 0,
-                          transition: "opacity 0.3s ease",
-                          position: "absolute",
-                          top: "0",
-                          left: "100%",
-                          marginLeft: "8px",
-                          backgroundColor: "#222",
-                          border: "1px solid #999",
-                          borderRadius: "6px",
-                          padding: "10px",
-                          zIndex: 100,
-                          width: "230px",
-                        }}
-                      >
-                        <img
-                          src="https://uploadkon.ir/uploads/9ee601_252.jpg"
-                          alt="Second Item"
-                          style={{
-                            width: "200px",
-                            height: "128px",
-                            display: "block",
-                            marginBottom: "8px",
-                            borderRadius: "6px",
-                          }}
-                        />
-                      </div>
-                    </div>
-                  ) : rowIndex === 2 && colIndex === 0 ? (
-                    <div
-                      style={{ position: "relative", display: "inline-block" }}
-                      onMouseEnter={() => setHovered3(true)}
-                      onMouseLeave={() => setHovered3(false)}
-                    >
-                      <a
-                        href="https://uploadkon.ir/uploads/756101_253.jpg"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        style={{ color: "#4da6ff", textDecoration: "underline" }}
-                      >
-                        {cell}
-                      </a>
-                      <div
-                        style={{
-                          opacity: hovered3 ? 1 : 0,
-                          transition: "opacity 0.3s ease",
-                          position: "absolute",
-                          top: "0",
-                          left: "100%",
-                          marginLeft: "8px",
-                          backgroundColor: "#222",
-                          border: "1px solid #999",
-                          borderRadius: "6px",
-                          padding: "10px",
-                          zIndex: 100,
-                          width: "230px",
-                        }}
-                      >
-                        <img
-                          src="https://uploadkon.ir/uploads/756101_253.jpg"
-                          alt="Third Item"
-                          style={{
-                            width: "200px",
-                            height: "128px",
-                            display: "block",
-                            marginBottom: "8px",
-                            borderRadius: "6px",
-                          }}
-                        />
-                      </div>
-                    </div>
-                  ) : rowIndex === 3 && colIndex === 0 ? (
-                    <div
-                      style={{ position: "relative", display: "inline-block" }}
-                      onMouseEnter={() => setHovered4(true)}
-                      onMouseLeave={() => setHovered4(false)}
-                    >
-                      <a
-                        href="https://uploadkon.ir/uploads/b0f901_254.jpg"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        style={{ color: "#4da6ff", textDecoration: "underline" }}
-                      >
-                        {cell}
-                      </a>
-                      <div
-                        style={{
-                          opacity: hovered4 ? 1 : 0,
-                          transition: "opacity 0.3s ease",
-                          position: "absolute",
-                          top: "0",
-                          left: "100%",
-                          marginLeft: "8px",
-                          backgroundColor: "#222",
-                          border: "1px solid #999",
-                          borderRadius: "6px",
-                          padding: "10px",
-                          zIndex: 100,
-                          width: "230px",
-                        }}
-                      >
-                        <img
-                          src="https://uploadkon.ir/uploads/b0f901_254.jpg"
-                          alt="Fourth Item"
-                          style={{
-                            width: "200px",
-                            height: "128px",
-                            display: "block",
-                            marginBottom: "8px",
-                            borderRadius: "6px",
-                          }}
-                        />
-                      </div>
-                    </div>
-                  ) : (
-                    cell
-                  )}
-                </td>
-              ))}
-            </tr>
-          );
-        })}
-      </tbody>
+    return (
+      <tr key={rowIndex}>
+        {rowData.map((cell, colIndex) => (
+          <td key={colIndex} style={{ border: "1px solid #666", padding: "8px", position: "relative" }}>
+            {colIndex === 0 && rowIndex === 0 ? (
+              <div style={{ position: "relative", display: "inline-block" }} onMouseEnter={() => setHovered1(true)} onMouseLeave={() => setHovered1(false)}>
+                <a href="https://wowhead.com/classic/item=21702" target="_blank" rel="noopener noreferrer" style={{ color: "#4da6ff", textDecoration: "underline" }}>{cell}</a>
+                <div style={{ opacity: hovered1 ? 1 : 0, transition: "opacity 0.3s ease", position: "absolute", top: "0", left: "100%", marginLeft: "8px", backgroundColor: "#222", border: "1px solid #999", borderRadius: "6px", padding: "10px", zIndex: 100, width: "230px" }}>
+                  <img src="https://uploadkon.ir/uploads/40af01_25neck.png" alt="Amulet of Foul Warding" style={{ width: "200px", height: "128px", display: "block", marginBottom: "8px", borderRadius: "6px" }} />
+                </div>
+              </div>
+            ) : colIndex === 0 && rowIndex === 1 ? (
+              <div style={{ position: "relative", display: "inline-block" }} onMouseEnter={() => setHovered2(true)} onMouseLeave={() => setHovered2(false)}>
+                <a href="https://uploadkon.ir/uploads/9ee601_252.jpg" target="_blank" rel="noopener noreferrer" style={{ color: "#4da6ff", textDecoration: "underline" }}>{cell}</a>
+                <div style={{ opacity: hovered2 ? 1 : 0, transition: "opacity 0.3s ease", position: "absolute", top: "0", left: "100%", marginLeft: "8px", backgroundColor: "#222", border: "1px solid #999", borderRadius: "6px", padding: "10px", zIndex: 100, width: "230px" }}>
+                  <img src="https://uploadkon.ir/uploads/9ee601_252.jpg" alt="Second Item" style={{ width: "200px", height: "128px", display: "block", marginBottom: "8px", borderRadius: "6px" }} />
+                </div>
+              </div>
+            ) : colIndex === 0 && rowIndex === 2 ? (
+              <div style={{ position: "relative", display: "inline-block" }} onMouseEnter={() => setHovered3(true)} onMouseLeave={() => setHovered3(false)}>
+                <a href="https://uploadkon.ir/uploads/756101_253.jpg" target="_blank" rel="noopener noreferrer" style={{ color: "#4da6ff", textDecoration: "underline" }}>{cell}</a>
+                <div style={{ opacity: hovered3 ? 1 : 0, transition: "opacity 0.3s ease", position: "absolute", top: "0", left: "100%", marginLeft: "8px", backgroundColor: "#222", border: "1px solid #999", borderRadius: "6px", padding: "10px", zIndex: 100, width: "230px" }}>
+                  <img src="https://uploadkon.ir/uploads/756101_253.jpg" alt="Third Item" style={{ width: "200px", height: "128px", display: "block", marginBottom: "8px", borderRadius: "6px" }} />
+                </div>
+              </div>
+            ) : colIndex === 0 && rowIndex === 3 ? (
+              <div style={{ position: "relative", display: "inline-block" }} onMouseEnter={() => setHovered4(true)} onMouseLeave={() => setHovered4(false)}>
+                <a href="https://uploadkon.ir/uploads/b0f901_254.jpg" target="_blank" rel="noopener noreferrer" style={{ color: "#4da6ff", textDecoration: "underline" }}>{cell}</a>
+                <div style={{ opacity: hovered4 ? 1 : 0, transition: "opacity 0.3s ease", position: "absolute", top: "0", left: "100%", marginLeft: "8px", backgroundColor: "#222", border: "1px solid #999", borderRadius: "6px", padding: "10px", zIndex: 100, width: "230px" }}>
+                  <img src="https://uploadkon.ir/uploads/b0f901_254.jpg" alt="Fourth Item" style={{ width: "200px", height: "128px", display: "block", marginBottom: "8px", borderRadius: "6px" }} />
+                </div>
+              </div>
+            ) : colIndex === 4 && rowIndex <= 3 ? (
+  (() => {
+    const raidItems: RaidItem[] = JSON.parse(localStorage.getItem("raidItems") || "[]");
+    const item = raidItems.find((i) => i.name === rowData[0]);
+    const softReserves: SoftReserve[] = Array.isArray(item?.softReserve) ? item.softReserve : [];
+
+    if (!softReserves.length) return <div style={{color:"#999"}}>No Soft Reserves</div>;
+
+    return softReserves.map((r, i) => (
+      <div key={i}>
+        {r.name} ({r.class})
+      </div>
+    ));
+  })()
+) : (
+  cell
+)}
+
+
+
+
+
+          </td>
+        ))}
+      </tr>
+    );
+  })}
+</tbody>
+
+
+
     </table>
   );
 }
